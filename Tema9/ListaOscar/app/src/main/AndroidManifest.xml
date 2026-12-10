@@ -13,6 +13,10 @@
         android:theme="@style/Theme.ListaOscar"
         android:networkSecurityConfig="@xml/network_security_config">
         <activity
+            android:name=".DetalleActivity"
+            android:exported="false"
+            android:label="@string/detalle" />
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
