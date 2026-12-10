@@ -3,6 +3,7 @@ package com.example.listaoscar;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,6 +35,7 @@ public class DetalleActivity extends AppCompatActivity {
     private ImageView ivImagen;
     private TextView tvTitulo;
     private TextView tvPlataforma;
+    private TextView tvMensaje;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +56,7 @@ public class DetalleActivity extends AppCompatActivity {
         ivImagen = findViewById(R.id.ivImagen);
         tvTitulo = findViewById(R.id.tvTitulo);
         tvPlataforma = findViewById(R.id.tvPlataforma);
+        tvMensaje = findViewById(R.id.tvMensaje);
 
         // 1. Recojo el id que me ha pasado la lista
         int id = getIntent().getIntExtra(EXTRA_ID, -1);
@@ -70,8 +73,13 @@ public class DetalleActivity extends AppCompatActivity {
                 respuesta -> mostrarVideojuego(respuesta),
                 error -> {
                     Log.e("DetalleActivity", "Error al pedir ver.php", error);
-                    Toast.makeText(this, "No se ha podido conectar con el servidor",
-                            Toast.LENGTH_LONG).show();
+                    // ¿El servidor ha respondido con un 404?
+                    if (error.networkResponse != null
+                            && error.networkResponse.statusCode == 404) {
+                        mostrarMensaje("Este videojuego ya no está en el servidor");
+                    } else {
+                        mostrarMensaje("No se ha podido conectar con el servidor");
+                    }
                 });
         cola.add(peticion);
     }
@@ -93,6 +101,15 @@ public class DetalleActivity extends AppCompatActivity {
             Toast.makeText(this, "Los datos del servidor no son correctos",
                     Toast.LENGTH_LONG).show();
         }
+    }
+
+    // Oculta los datos y enseña el aviso en el TextView
+    private void mostrarMensaje(String texto) {
+        ivImagen.setVisibility(View.GONE);
+        tvTitulo.setVisibility(View.GONE);
+        tvPlataforma.setVisibility(View.GONE);
+        tvMensaje.setText(texto);
+        tvMensaje.setVisibility(View.VISIBLE);
     }
 
     // Al pulsar la flecha, se cierra el detalle y se vuelve a la lista
